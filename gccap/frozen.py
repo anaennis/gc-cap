@@ -168,3 +168,7 @@ def test_gc_per_bin(config_id):
 # --- AMENDMENTS A3: test-set draw caps (§4.4 stopping rule) ---------------------------------------
 GC_DRAW_CAP = 50_000_000  # per configuration
 CONT_DRAW_CAP = 500_000_000  # per contaminant class per configuration
+
+# --- §4.4 test-set contaminants per bin (author decision 2026-11-04; sizing pilot job 51098851) ------
+# min(ceil(FP_TARGET_AT_C07 / q_lo95), CONT_CAP_PER_BIN) per bin, bound Set C, fiducial; same for all configs.
+TEST_CONT_PER_BIN = (5_000_000, 576_840, 120_878, 18_149, 6_177, 5_000_000)

@@ -8,3 +8,4 @@ logs/
 .venv-padova
 results/grids/*.npz
 results/grids/*.npy
+results/test/*.npz

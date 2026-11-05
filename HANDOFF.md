@@ -14,6 +14,14 @@ Written 2026-10-29 at the end of the laptop session (last commit before this fil
 
 > **Update 2026-11-02 (session 2).** 50347664 and 50358339 logged in RUN_LOG. 50359220 failed on 2 bugs (logp pruning, empty-bin metrics), now fixed in 0444774. The rerun is **job 50800396** (`sacct -j 50800396`; log `logs/tests_50800396.out`). Record its result in RUN_LOG. Proceed to the throughput pilot only if every required test passes.
 
+> **Update 2026-11-05 (sessions 3–5).** Session details are in RUN_LOG.md under 2026-11-04 and 2026-11-05. Read that first; this is the summary.
+> - Tests 50800396 passed. Then: throughput pilot 50925527, GBDT cross-check pilot 51098850 and sizing pilot 51098851 (all logs only). Arm S TRILEGAL fetched (51096604, DATA_LOG #25) and wired in.
+> - Author decision 2026-11-04: test contaminant sizes come from the Set C sizing pilot and are the same for all configs (`F.TEST_CONT_PER_BIN`).
+> - **Production test sets are built for all 17 configs** (array 51223020, commit 44e884d): `results/test/{config}.npz` + `.json`, 20 GB, 10.7M–34.2M rows each. The shortfalls against targets are expected and listed in RUN_LOG.
+> - Storage (author, RUN_LOG line 77): `ext/` and `results/` stay on `$SCRATCH`, accepted by the author.
+> - Next: production bound (Sets C and A, two latent banks per config), then GBDT cross-check at 1e6/1e7, then the validity gate. Open issues before that runs: see the RUN_LOG entry after 51223020.
+> - Session rules unchanged: read /etc/agents/AGENTS.md at session start and after any context compaction; never push.
+
 ## 1. Read first, in this order
 1. `PHASE1_PROMPT.md`: the author's original instructions, verbatim. The hard rules there bind you.
 2. `CRITERIA.md`: the frozen design. **Never edit it.** sha256 must be `2e50e070598483057f07ee1f2a79bdc780be0324f331cd862f073311285fae11`. Check it before any compute and refuse to run if it differs.

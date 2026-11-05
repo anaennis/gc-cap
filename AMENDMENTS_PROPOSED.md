@@ -117,3 +117,8 @@ These were all resolved by pre-freeze edits to CRITERIA.md, made at the author's
 - The plausibility bounds themselves are not changed.
 
 **Resolutions (author, 2026-10-30 13:47:53 -0700):** P14 → AMENDMENTS.md A3 (caps as proposed). P15 → option 1: keep PLAN ⚑F4 unchanged; the Padova GC color test is reported as FAILED with its documented cause (model property of the second library), and does not block Step 3. Bounds unchanged.
+
+## P16. Test-set GCs subsampled to the §4.4 quota per bin (raised 2026-11-05 after test sets 51223020 were built; no bound, method or verdict results exist)
+- The test sets kept every GC drawn before the stopping rule triggered, 10.7M–34.2M rows per config. §4.4 says "≥ 200,000 / ≥ 67,000 GCs per bin", so this is compliant, but it puts the bound at ~3,000+ GPU-h.
+- **Author decision (2026-11-05, in session):** in each bin with more than the quota, subsample GCs uniformly without replacement to exactly the quota (seed key (config, test, 1)). Kept GCs are weighted n_b / quota, so the within-bin class ratio is unchanged. Contaminants are untouched. Bins below quota keep all GCs. `scripts/subsample_test.py` → `results/test_sub/`. The originals are kept in `results/test/`.
+- Still satisfies "≥ quota", so no CRITERIA rule changes. Recorded here so the author can decide whether it belongs in AMENDMENTS.md (CRITERIA §9.3). Seen before the decision: only the test-set row counts, no scores.

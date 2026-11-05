@@ -170,6 +170,31 @@ class Likelihood:
         return out, ess
 
 
+class TopUp:
+    """ESS top-up (PLAN §3): objects whose ESS against `base` is < MIN_ESS are recomputed against `big`, a
+    bank 4× the size (base latents + 3× fresh latents, equal per-latent weight). Same logp interface, so it
+    drops into score_C / score_A. Counts of recomputed objects accumulate in n_eval / n_topped."""
+    MIN_ESS = 50.0
+
+    def __init__(self, base, big):
+        self.base, self.big = base, big
+        self.n_eval = self.n_topped = 0
+
+    def logp(self, f):
+        out, ess = self.base.logp(f)
+        low = ess < self.MIN_ESS
+        self.n_eval += int(ess.size)
+        self.n_topped += int(low.sum())
+        if low.any():
+            out[low], ess[low] = self.big.logp(np.asarray(f)[low])
+        return out, ess
+
+
+def topup_bank(base, extra):
+    """4× bank: `base` (L latents) and `extra` (3L fresh latents) pooled with equal per-latent weight."""
+    return Bank.mixture([base, extra], [0.25, 0.75])
+
+
 # ----------------------------------------------------------------------------- scores
 def score_C(f, lik_gc, lik_cont):
     lg, eg = lik_gc.logp(f)

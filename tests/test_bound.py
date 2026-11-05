@@ -87,3 +87,24 @@ def test_bound_nondecreasing_with_depth(record_property):
             checked += 1
     record_property("cells_checked", checked)
     assert checked >= 4
+
+
+def test_topup_bank_weights_and_recompute():
+    from gccap import bound
+    rng = np.random.default_rng(0)
+    base = bound.Bank(rng.uniform(1, 2, (100, 6)))
+    extra = bound.Bank(rng.uniform(1, 2, (300, 6)))
+    big = bound.topup_bank(base, extra)
+    assert big.F.shape[0] == 400
+    assert np.allclose(np.exp(big.log_w), 1 / 400)
+
+    class Fake:
+        def __init__(self, ess, val):
+            self.ess, self.val = ess, val
+        def logp(self, f):
+            return np.full(len(f), self.val), np.full(len(f), self.ess) if np.isscalar(self.ess) else self.ess.copy()
+
+    t = bound.TopUp(Fake(np.array([10.0, 100.0, 49.9]), 0.0), Fake(200.0, 1.0))
+    out, ess = t.logp(np.zeros((3, 6)))
+    assert list(out) == [1.0, 0.0, 1.0] and list(ess) == [200.0, 100.0, 200.0]
+    assert (t.n_topped, t.n_eval) == (2, 3)

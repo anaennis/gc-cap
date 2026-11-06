@@ -205,3 +205,21 @@ STOPPED at Step 0: CRITERIA.md is uncommitted and 8 [FILL] items are unfilled. I
 - **ESS top-up implemented** (PLAN §3): `bound.TopUp` recomputes objects with ESS < 50 against a 4× bank (base latents + 3× fresh latents, equal per-latent weight). Fresh latents use seed key (config_id, latent-bank-k, 1); the base bank is (config_id, latent-bank-k, 0). Top-up counts are recorded per chunk. Unit test `test_topup_bank_weights_and_recompute` passed (login node, CPU, 10 s).
 - **Production bound driver:** `scripts/run_bound.py` + `scripts/slurm/run_bound.sbatch` (owners, A100_SXM4, --requeue). One job per (config, set ∈ {C, A}, bank ∈ {1, 2}). Chunks of 100k (C) / 10k (A) rows go to `results/scores/{cid}/{set}_bank{k}/`; jobs resume from existing chunks. Set B is not scored (= C, PLAN F7). Plan: fiducial first (C1, C2; A1/A2 afterok C1), then the GBDT cross-check and validity gate, then the other configs.
 - Submitted 2026-11-05: subsample array 51246203 (kipac); fiducial bound C1 51246207, C2 51246210 (afterok 51246203_0), A1 51246213, A2 51246216 (afterok 51246207) on owners A100_SXM4.
+2026-11-05T14:03:31-0800 subsample_test job 51246203_6 (depth_m1.0) on sh04-14n13.int: done (see logs/subsample_test_51246203_6.out)
+2026-11-05T14:03:32-0800 subsample_test job 51246203_7 (depth_m0.5) on sh04-14n13.int: done (see logs/subsample_test_51246203_7.out)
+2026-11-05T14:03:33-0800 subsample_test job 51246203_10 (depth_C10) on sh04-14n13.int: done (see logs/subsample_test_51246203_10.out)
+2026-11-05T14:03:34-0800 subsample_test job 51246203_2 (feh_wide) on sh04-12n13.int: done (see logs/subsample_test_51246203_2.out)
+2026-11-05T14:03:34-0800 subsample_test job 51246203_4 (ratio_10) on sh04-12n13.int: done (see logs/subsample_test_51246203_4.out)
+2026-11-05T14:03:34-0800 subsample_test job 51246203_5 (ratio_100) on sh04-12n13.int: done (see logs/subsample_test_51246203_5.out)
+2026-11-05T14:03:34-0800 subsample_test job 51246203_11 (slope_0.25) on sh04-14n14.int: done (see logs/subsample_test_51246203_11.out)
+2026-11-05T14:03:34-0800 subsample_test job 51246203_1 (lib_padova) on sh04-12n13.int: done (see logs/subsample_test_51246203_1.out)
+2026-11-05T14:03:35-0800 subsample_test job 51246203_12 (corner_a) on sh04-14n14.int: done (see logs/subsample_test_51246203_12.out)
+2026-11-05T14:03:35-0800 subsample_test job 51246203_8 (depth_p0.5) on sh04-14n13.int: done (see logs/subsample_test_51246203_8.out)
+2026-11-05T14:03:35-0800 subsample_test job 51246203_3 (pz_alt) on sh04-12n13.int: done (see logs/subsample_test_51246203_3.out)
+2026-11-05T14:03:37-0800 subsample_test job 51246203_0 (fiducial) on sh04-11n14.int: done (see logs/subsample_test_51246203_0.out)
+2026-11-05T14:03:38-0800 subsample_test job 51246203_9 (depth_p1.0) on sh04-14n13.int: done (see logs/subsample_test_51246203_9.out)
+2026-11-05T14:07:57-0800 subsample_test job 51246203_13 (corner_b) on sh03-03n60.int: done (see logs/subsample_test_51246203_13.out)
+2026-11-05T14:07:59-0800 subsample_test job 51246203_16 (paper_depth) on sh03-03n60.int: done (see logs/subsample_test_51246203_16.out)
+2026-11-05T14:08:01-0800 subsample_test job 51246203_15 (arm_S) on sh03-03n60.int: done (see logs/subsample_test_51246203_15.out)
+2026-11-05T14:08:01-0800 subsample_test job 51246203_14 (corner_c) on sh03-03n60.int: done (see logs/subsample_test_51246203_14.out)
+- **Author decision (2026-11-06): production GPU widened to any A100** (`-C "GPU_SKU:A100_SXM4|GPU_SKU:A100_PCIE"`), replacing the single-SKU A100_SXM4 rule from session 1 (HANDOFF §3.7). Reason: shorter queue waits; the study is a feasibility test and does not need bit-identical results across nodes. Both variants are sm_80, so numeric differences are expected to be at the floating-point-rounding level, far below the 0.02 threshold. Each results header records the GPU model (`run_bound.py`, `nvidia-smi` in the log). Updated `scripts/slurm/run_bound.sbatch`, and changed the queued jobs 51246207/51246210/51246213/51246216 with `scontrol update`. No CRITERIA change.

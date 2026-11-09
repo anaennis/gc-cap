@@ -22,6 +22,13 @@ Written 2026-10-29 at the end of the laptop session (last commit before this fil
 > - Next: production bound (Sets C and A, two latent banks per config), then GBDT cross-check at 1e6/1e7, then the validity gate. Open issues before that runs: see the RUN_LOG entry after 51223020.
 > - Session rules unchanged: read /etc/agents/AGENTS.md at session start and after any context compaction; never push.
 
+> **Update 2026-11-09 (session 6).** Details are in RUN_LOG.md under 2026-11-09.
+> - The first fiducial bound (51246207/10/13/16) is **superseded**. Fixed in d8e886d: (1) `score_A` masked quadrature nodes instead of integrating over bin ∩ A2 cut (PLAN §3). That gave 8 NaN scores and mis-integrated 456k of 1.6M rows. (2) `TopUp` skipped NaN ESS. Old scores are in `results/scores/fiducial_superseded_51246207-16/` (148 MB).
+> - **Open jobs:** full test suite 51683274 (owners A100). Re-score C1 51684154, C2 51684156, A1 51684158, A2 51684160, all afterok 51683274. If the tests fail, the re-score jobs never run. Report the failure and stop (§8).
+> - **Do not commit to `gccap/` or `scripts/` until those jobs have started.** They run whatever is committed at start time.
+> - When they finish: (a) `scripts/checks/check_scores.py fiducial` and `nonfinite_rows.py fiducial` (run on a kipac node with the module line from `run_bound.sbatch`). (b) Regression check old vs new: Set A rows with m_cut ≥ bin upper edge (`count_cut_clipped.py` logic) and Set C rows not topped up must match exactly. Log the result. (c) Then delete the superseded dir (author approved 2026-11-09). (d) Add the post-fix +inf count to P17.
+> - **Waiting on the author: P17** (Set C +inf in the <21 bin, 77% of GCs). The GBDT cross-check, validity gate and other configs stay on hold until it is decided.
+
 ## 1. Read first, in this order
 1. `PHASE1_PROMPT.md`: the author's original instructions, verbatim. The hard rules there bind you.
 2. `CRITERIA.md`: the frozen design. **Never edit it.** sha256 must be `2e50e070598483057f07ee1f2a79bdc780be0324f331cd862f073311285fae11`. Check it before any compute and refuse to run if it differs.

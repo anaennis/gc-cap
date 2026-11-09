@@ -108,3 +108,30 @@ def test_topup_bank_weights_and_recompute():
     out, ess = t.logp(np.zeros((3, 6)))
     assert list(out) == [1.0, 0.0, 1.0] and list(ess) == [200.0, 100.0, 200.0]
     assert (t.n_topped, t.n_eval) == (2, 3)
+    t = bound.TopUp(Fake(np.array([np.nan, 100.0]), -np.inf), Fake(200.0, 1.0))
+    out, _ = t.logp(np.zeros((2, 6)))
+    assert list(out) == [1.0, -np.inf]  # zero-likelihood object (ESS NaN) is topped up
+
+
+def test_cut_mag_i_matches_passes_cut():
+    rng = np.random.default_rng(7)
+    m5 = np.array(F.m5(F.FIDUCIAL))
+    off = rng.uniform(-1, 3, (2000, 6))
+    off[:, F.I_BAND] = 0.0
+    mc = bound.cut_mag_i(off, m5)
+    for eps, want in ((-1e-6, True), (1e-6, False)):
+        f = noise.mag_to_flux(off + (mc + eps)[:, None])
+        assert np.all(noise.passes_cut(f, m5) == want)
+
+
+def test_score_A_finite_when_cut_passes_in_narrow_range():
+    # Fiducial row 221470 (bin 23-24): u is at the A2 limit, so the cut passes only for m_i in
+    # [23.0, ~23.005]. Masking full-bin nodes gave 0/0 = NaN; clipping to the cut range must not.
+    rng = np.random.default_rng(8)
+    m5 = np.array(F.m5(F.FIDUCIAL))
+    f = np.array([[476.9397, 1158.5576, 1870.5814, 2290.3125, 3849.3372, 3052.3586]])
+    assert noise.passes_cut(f, m5).all()
+    lik = bound.Likelihood(bound.Bank(noise.mag_to_flux(rng.uniform(21, 26, (20_000, 6)))), m5)
+    s, info = bound.score_A(f, np.array([3]), lik, lik, m5)
+    assert np.isfinite(s).all() and abs(s[0]) < 1e-9  # same bank for both classes → LR = 1
+    assert np.isfinite(info["ess_gc_top_node"]).all()

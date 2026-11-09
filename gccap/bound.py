@@ -12,7 +12,9 @@ Set C (= observed fluxes) score: log p(f|GC) − log p(f|cont).
 Set B: color errors rise strictly with m_i at fixed colors, so f ↔ x_B is one-to-one and the Set B score
        equals the Set C score (PLAN F7; checked in tests).
 Set A: p(c, bin | class) = ∫_bin p(f(c, m)) |J(c, m)| 1[A2 cut] dm over observed i, by Gauss–Legendre
-       (24 nodes per 1-mag sub-interval). Open bins use declared finite ranges (A_RANGE_*).
+       (24 nodes per 1-mag sub-interval). Open bins use declared finite ranges (A_RANGE_*). At fixed
+       colors the A2 cut holds exactly for m_i ≤ m_cut (cut_mag_i), so sub-intervals are clipped there
+       rather than masking nodes (masking missed narrow passing ranges and gave 0/0 = NaN).
 
 Latent sums are pruned to latents whose true i flux can lie within 7 s of the observed i flux (widened per
 object when the pruned mass could matter; see Likelihood.logp), and
@@ -182,7 +184,7 @@ class TopUp:
 
     def logp(self, f):
         out, ess = self.base.logp(f)
-        low = ess < self.MIN_ESS
+        low = ~(ess >= self.MIN_ESS)  # NaN ESS (zero likelihood in the base bank) also tops up
         self.n_eval += int(ess.size)
         self.n_topped += int(low.sum())
         if low.any():
@@ -209,6 +211,18 @@ def bin_intervals(b):
     return list(zip(cuts[:-1], cuts[1:]))
 
 
+def cut_flux_min(m5, kappa=KAPPA):
+    """Per-band flux above which the A2 cut σ_m ≤ SIGMA_M_MAX holds (σ_m decreases with f for f > 0)."""
+    c, smax = F.MAG_ERR_CONST, F.SIGMA_M_MAX
+    return c * sigma_bg(m5) / math.sqrt(smax**2 - (c * kappa) ** 2)
+
+
+def cut_mag_i(off, m5):
+    """Faintest i magnitude at which an object with color offsets off (m_b − m_i) passes the A2 cut."""
+    m_lim = 31.4 - 2.5 * np.log10(cut_flux_min(np.asarray(m5, np.float64)))
+    return np.min(m_lim[None, :] - off, axis=1)
+
+
 def score_A(f, bins, lik_gc, lik_cont, m5):
     """Set A score per object: log ∫_bin p(f(c,m)|GC)|J| − log ∫_bin p(f(c,m)|cont)|J| over observed i."""
     from .noise import passes_cut
@@ -219,13 +233,16 @@ def score_A(f, bins, lik_gc, lik_cont, m5):
     ess = {"gc": np.full(f.shape[0], np.inf), "cont": np.full(f.shape[0], np.inf)}
     for b in np.unique(bins):
         sel = np.nonzero(bins == b)[0]
+        m_cut = cut_mag_i(off[sel], m5)[:, None]
         nodes, logw = [], []
         for lo, hi in bin_intervals(int(b)):
-            nodes.append(0.5 * (hi - lo) * x + 0.5 * (hi + lo))
-            logw.append(np.log(0.5 * (hi - lo) * wgl))
-        nodes, logw = np.concatenate(nodes), np.concatenate(logw)
-        K = nodes.size
-        mi = np.repeat(nodes[None, :], sel.size, 0)  # [n, K]
+            h = np.minimum(hi, m_cut)  # [n, 1]; empty sub-interval where h <= lo
+            w = np.clip(h - lo, 0.0, None)
+            nodes.append(0.5 * w * x + lo + 0.5 * w)
+            with np.errstate(divide="ignore"):
+                logw.append(np.log(0.5 * w * wgl))
+        mi, logw = np.concatenate(nodes, 1), np.concatenate(logw, 1)  # [n, K]
+        K = mi.shape[1]
         fk = mag_to_flux(off[sel, None, :] + mi[:, :, None]).reshape(-1, 6)
         logJ = np.log(0.4 * math.log(10) * fk).sum(1)
         ok = passes_cut(fk, np.asarray(m5))
@@ -235,7 +252,7 @@ def score_A(f, bins, lik_gc, lik_cont, m5):
             e = np.full(fk.shape[0], np.inf)
             if ok.any():
                 lp[ok], e[ok] = lik.logp(fk[ok])
-            t = (lp + logJ + np.tile(logw, sel.size)).reshape(sel.size, K)
+            t = (lp + logJ).reshape(sel.size, K) + logw
             t[~ok.reshape(sel.size, K)] = -np.inf
             terms[name] = np.logaddexp.reduce(t, axis=1)
             top = np.argmax(t, axis=1)  # ESS at the node that dominates the integral

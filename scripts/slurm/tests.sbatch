@@ -2,7 +2,7 @@
 #SBATCH --job-name=gccap-tests
 #SBATCH --partition=owners
 #SBATCH -G 1
-#SBATCH -C GPU_SKU:A100_SXM4
+#SBATCH -C "GPU_SKU:A100_SXM4|GPU_SKU:A100_PCIE"
 #SBATCH --requeue
 #SBATCH --time=01:30:00
 #SBATCH --cpus-per-task=4

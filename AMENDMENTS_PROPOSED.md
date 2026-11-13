@@ -132,3 +132,5 @@ These were all resolved by pre-freeze edits to CRITERIA.md, made at the author's
   2. Exclude <21-bin rows from every bound-derived pooled quantity, consistent with the bin being GATED.
   3. Give the cells where log p(f|cont) = −inf a finite upper limit based on the bank size, and report it as a lower bound on the LR.
 - Recommendation: 2 for anything pooled, plus 1 for the per-bin listing (count and fraction shown as GATED). It treats the bin the same way §4.5 already does.
+
+- **Post-fix count (2026-11-13, job 52207837, re-score 51684154/51684156 with the NaN-ESS top-up fix):** Set C +inf persists: 151,774 (bank 1) / 151,704 (bank 2) of 200,000 GCs in bin <21 (76%), down from 154,216 / 154,461. No other non-finite Set C scores. The 4× top-up does not remove the zero-support problem.

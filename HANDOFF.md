@@ -29,6 +29,10 @@ Written 2026-10-29 at the end of the laptop session (last commit before this fil
 > - When they finish: (a) `scripts/checks/check_scores.py fiducial` and `nonfinite_rows.py fiducial` (run on a kipac node with the module line from `run_bound.sbatch`). (b) Regression check old vs new: Set A rows with m_cut ≥ bin upper edge (`count_cut_clipped.py` logic) and Set C rows not topped up must match exactly. Log the result. (c) Then delete the superseded dir (author approved 2026-11-09). (d) Add the post-fix +inf count to P17.
 > - **Waiting on the author: P17** (Set C +inf in the <21 bin, 77% of GCs). The GBDT cross-check, validity gate and other configs stay on hold until it is decided.
 
+> **Update 2026-11-18 (session 7).** Details are in RUN_LOG.md under 2026-11-18.
+> - The fiducial re-score is done. The Set A old-vs-new regression is **not exact**: ~14.7k rows per bank are unexplained. Diagnostic jobs **52844111 / 52844112** (`scripts/checks/diag_A.py`) re-score sampled rows under the old and new TopUp rules; results go to `results/diag/diag_A_fiducial_bank{1,2}.json`. If old→old and new→new match to rounding, the fix explains it: delete the superseded dir and proceed. Otherwise, stop and ask.
+> - The production GBDT cross-check script is `scripts/run_xcheck.py`; its smoke run is **52844908** (check `logs/run_xcheck_xcheck-smoke_52844908.out`). Submit the fiducial 1e6 and 1e7 runs only after diag_A is clean. The gate-evaluation script is not written yet.
+
 ## 1. Read first, in this order
 1. `PHASE1_PROMPT.md`: the author's original instructions, verbatim. The hard rules there bind you.
 2. `CRITERIA.md`: the frozen design. **Never edit it.** sha256 must be `2e50e070598483057f07ee1f2a79bdc780be0324f331cd862f073311285fae11`. Check it before any compute and refuse to run if it differs.

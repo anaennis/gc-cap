@@ -338,3 +338,11 @@ STOPPED at Step 0: CRITERIA.md is uncommitted and 8 [FILL] items are unfilled. I
   - batch 2: depth_C10 … depth_p0.5 (jobs 53111930–53111947)
   - batch 3: depth_p1.0 … paper_depth (jobs 53111948–53111976)
   - batch 4: pz_alt … slope_0.25 (jobs 53111977–53111993)
+- **Step 4 implementation choices, M4–M6 and M8 (2026-11-20, branch `step4` commit bec9306, worktree `../gc-cap-step4`), logged before any run.** PLAN §4 fixes the search grid (30 draws) and 5-fold stratified CV inside the train set; these are the choices it leaves open:
+  - **Train sets:** one per (config, regime), shared by all methods; seed key (config, train-N{N:.0e}, 0), i.e. the GBDT cross-check's replicate-0 set at 1e6. Regimes: paper 1,400, learning-curve 1e4 and 1e5, saturated 1e6. N_GC 1,400 maps to "train-N1e+03"; there is no 1e3 run, so the key is unique. Contaminants follow `build_train` (natural population, weighted only above the 5e6 cap, so the paper regime is unweighted at the true ratio, per PLAN §4).
+  - **CV folds:** stratified on class × observed-i bin, seed key (config, cv, 10k + regime index) for Mk. **Search draws** are sampled uniformly with replacement from the grid, key (config, cv, 1000 + same). LightGBM seed = int_seed of the folds key.
+  - **Selection:** lowest mean held-out importance-weighted binary logloss over the 5 folds; each fold fit early-stops (100 rounds, ≤ 5000) on its held-out fold. CRITERIA names GC-class F1 only for M0; logloss is used for the GBDT family because it is LightGBM's training objective and threshold-free.
+  - **Final model:** refit on the full train set with the winning parameters for round(mean best fold iteration) rounds; no early stopping; the test set is never seen.
+  - **M8 (PLAN F8):** weighted Fisher direction w = S_W⁻¹(μ_GC − μ_cont) on set A colors (importance-weighted means, pooled within-class covariance), refit in every fold and on the full train set; LightGBM on [projection, bin].
+  - **Scoring:** the bound's rows `results/test_sub/{cid}.npz`, so method–bound gaps are paired. Output `results/scores/{cid}/M{k}_{regime}.npz`.
+  - **Pilots:** role=pilot keys (config, pilot, 8000+/9000+), 3 draws, every 100th test row, `logs/methods_pilot/` only.

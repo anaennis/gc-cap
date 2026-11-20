@@ -333,3 +333,8 @@ STOPPED at Step 0: CRITERIA.md is uncommitted and 8 [FILL] items are unfilled. I
   - slope_0.25 A 1 53111992
   - slope_0.25 A 2 53111993
   - Step 4 code is developed on branch `step4` in a separate worktree, so `main` (which these jobs run, and whose dirty-tree guard refuses on restart) stays clean.
+- **Bound jobs batched (2026-11-20, author request, to spread group fairshare use over Thanksgiving):** 4 batches of 16 jobs (4 configs each). Batches 2–4 were given `scontrol update dependency=afterany:<all 16 jobs of the previous batch>`, so each batch starts once the previous one has finished (whatever the exit state). Batch 1 runs now.
+  - batch 1: arm_S … corner_c (jobs 53111911–53111929)
+  - batch 2: depth_C10 … depth_p0.5 (jobs 53111930–53111947)
+  - batch 3: depth_p1.0 … paper_depth (jobs 53111948–53111976)
+  - batch 4: pz_alt … slope_0.25 (jobs 53111977–53111993)

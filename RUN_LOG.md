@@ -378,3 +378,4 @@ STOPPED at Step 0: CRITERIA.md is uncommitted and 8 [FILL] items are unfilled. I
 - **Batch 2 released from arm_S (2026-11-24, author decision):** batch-2 jobs 53111930–53111947 dependency changed to `afterany:53111925:53111927:53111929` (the other remaining batch-1 jobs), dropping 53111914/53111913, so arm_S A no longer blocks batches 2–4. Scheduling only; no design change.
 - **arm_S A 1 resubmitted (2026-11-24, author request) as job 53597447** (owners, any A100, commit 55f25f4); resumes from chunk 200 of 679.
 2026-11-25T02:41:40-0800 run_bound job 53111927 (corner_c C 2) on sh03-18n07.int: done (see logs/run_bound_bound-corner_c-C-2_53111927.out)
+- **arm_S A 2 resubmit queued (2026-11-25, author request) as job 53650985** (owners, any A100, commit 23bcc77), `afternotok:53111914`: starts only if 53111914 times out or fails (expected timeout ~chunk 290 of 679 on 2026-11-26); resumes from saved chunks.

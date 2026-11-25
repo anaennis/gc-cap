@@ -379,3 +379,4 @@ STOPPED at Step 0: CRITERIA.md is uncommitted and 8 [FILL] items are unfilled. I
 - **arm_S A 1 resubmitted (2026-11-24, author request) as job 53597447** (owners, any A100, commit 55f25f4); resumes from chunk 200 of 679.
 2026-11-25T02:41:40-0800 run_bound job 53111927 (corner_c C 2) on sh03-18n07.int: done (see logs/run_bound_bound-corner_c-C-2_53111927.out)
 - **arm_S A 2 resubmit queued (2026-11-25, author request) as job 53650985** (owners, any A100, commit 23bcc77), `afternotok:53111914`: starts only if 53111914 times out or fails (expected timeout ~chunk 290 of 679 on 2026-11-26); resumes from saved chunks.
+- **Batch 2 released early (2026-11-25, author decision, Thanksgiving; fairshare spacing no longer needed):** dependencies cleared on all 16 batch-2 jobs (depth_C10, depth_m0.5, depth_m1.0, depth_p0.5; 53111930–53111947), which had waited on 53111925/53111929. Batches 3–4 still chained on batch 2. Scheduling only; no design change.

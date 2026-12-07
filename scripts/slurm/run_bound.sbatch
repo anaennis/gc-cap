@@ -7,7 +7,7 @@
 #SBATCH --open-mode=append
 #SBATCH --time=2-00:00:00
 #SBATCH --cpus-per-task=4
-#SBATCH --mem=96G
+#SBATCH --mem=24G
 #SBATCH --output=logs/run_bound_%x_%j.out
 # Production bound for one (config, set, bank). Restartable per chunk; --requeue resumes after preemption.
 # Usage: sbatch -J bound-CID-SET-K [--time=..] scripts/slurm/run_bound.sbatch CID {C|A} {1|2}

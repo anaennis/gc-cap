@@ -422,3 +422,9 @@ STOPPED at Step 0: CRITERIA.md is uncommitted and 8 [FILL] items are unfilled. I
 2026-12-06T18:08:25-0800 run_bound job 53111982 (ratio_100 C 1) on sh03-16n02.int: done (see logs/run_bound_bound-ratio_100-C-1_53111982.out)
 2026-12-06T18:41:05-0800 run_bound job 53111983 (ratio_100 C 2) on sh03-16n02.int: done (see logs/run_bound_bound-ratio_100-C-2_53111983.out)
 - **Resource requests trimmed (2026-12-07, author approval):** observed bound-job MaxRSS ≤ 10.6 GB (incl. arm_S A 53111913/14, 53650985), so `--mem` lowered 96G → 24G in `scripts/slurm/run_bound.sbatch` and on all 14 pending bound jobs (`scontrol update`; billing 43 → 25). Time limits on pending jobs lowered to fit observed runtimes (Set C max 2h04m; pz_alt A-1 8h10m): ratio_10 C 1/2 and slope_0.25 C 1/2 (53111986/87/90/91) → 6h; pz_alt A 2 (53111981) → 24h. Set A jobs for ratio_10, slope_0.25 and arm_S keep 2 days (no runtime data / long). GPU constraint unchanged. Scheduling only; no change to gccap/ code or computation, so arm_S chunk consistency is unaffected.
+2026-12-07T04:28:53-0800 run_bound job 53111974 (paper_depth A 1) on sh03-16n03.int: done (see logs/run_bound_bound-paper_depth-A-1_53111974.out)
+2026-12-07T05:01:16-0800 run_bound job 53111986 (ratio_10 C 1) on sh03-16n03.int: done (see logs/run_bound_bound-ratio_10-C-1_53111986.out)
+2026-12-07T06:28:03-0800 run_bound job 53111987 (ratio_10 C 2) on sh03-16n01.int: done (see logs/run_bound_bound-ratio_10-C-2_53111987.out)
+2026-12-07T08:39:35-0800 run_bound job 53111981 (pz_alt A 2) on sh03-16n03.int: done (see logs/run_bound_bound-pz_alt-A-2_53111981.out)
+2026-12-07T10:26:48-0800 run_bound job 53111985 (ratio_100 A 2) on sh03-18n03.int: done (see logs/run_bound_bound-ratio_100-A-2_53111985.out)
+2026-12-07T21:31:38-0800 run_bound job 53111990 (slope_0.25 C 1) on sh03-14n13.int: done (see logs/run_bound_bound-slope_0.25-C-1_53111990.out)

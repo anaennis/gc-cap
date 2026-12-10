@@ -428,3 +428,7 @@ STOPPED at Step 0: CRITERIA.md is uncommitted and 8 [FILL] items are unfilled. I
 2026-12-07T08:39:35-0800 run_bound job 53111981 (pz_alt A 2) on sh03-16n03.int: done (see logs/run_bound_bound-pz_alt-A-2_53111981.out)
 2026-12-07T10:26:48-0800 run_bound job 53111985 (ratio_100 A 2) on sh03-18n03.int: done (see logs/run_bound_bound-ratio_100-A-2_53111985.out)
 2026-12-07T21:31:38-0800 run_bound job 53111990 (slope_0.25 C 1) on sh03-14n13.int: done (see logs/run_bound_bound-slope_0.25-C-1_53111990.out)
+2026-12-08T10:34:02-0800 run_bound job 53111984 (ratio_100 A 1) on sh03-16n06.int: done (see logs/run_bound_bound-ratio_100-A-1_53111984.out)
+2026-12-09T05:23:49-0800 run_bound job 53111989 (ratio_10 A 2) on sh03-14n09.int: done (see logs/run_bound_bound-ratio_10-A-2_53111989.out)
+2026-12-09T14:53:45-0800 run_bound job 53111991 (slope_0.25 C 2) on sh03-13n16.int: done (see logs/run_bound_bound-slope_0.25-C-2_53111991.out)
+2026-12-09T23:57:04-0800 run_bound job 53111988 (ratio_10 A 1) on sh03-13n16.int: done (see logs/run_bound_bound-ratio_10-A-1_53111988.out)
